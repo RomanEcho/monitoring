@@ -208,10 +208,7 @@ async fn get_docker_stats() -> (i32, i32) {
     }
 }
 
-async fn store_metrics(
-    pool: &sqlx::PgPool,
-    m: &SystemMetrics,
-) -> Result<(), sqlx::Error> {
+async fn store_metrics(pool: &sqlx::PgPool, m: &SystemMetrics) -> Result<(), sqlx::Error> {
     sqlx::query(
         "INSERT INTO system_metrics (
             timestamp, cpu_usage, cpu_count,
@@ -250,12 +247,10 @@ async fn store_metrics(
     .await?;
 
     // Keep only last 24h of data
-    sqlx::query(
-        "DELETE FROM system_metrics WHERE timestamp < now() - interval '24 hours'",
-    )
-    .execute(pool)
-    .await
-    .ok();
+    sqlx::query("DELETE FROM system_metrics WHERE timestamp < now() - interval '24 hours'")
+        .execute(pool)
+        .await
+        .ok();
 
     Ok(())
 }
